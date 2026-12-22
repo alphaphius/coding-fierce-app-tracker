@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>CODING เฟียสๆ | ติดตามแอป</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#16251e;font:1rem/1.64 Prompt,"Noto Sans Thai",system-ui,sans-serif}main{width:min(920px,100% - 36px);margin:36px auto 70px}.hero{background:#12372f;color:#fff;border-radius:24px;padding:clamp(20px,5vw,44px);margin-bottom:20px}.kicker{font-size:.78rem;letter-spacing:.12em;color:#b1f4ca;margin:0}.hero h1{font-size:clamp(1.9rem,6vw,3.2rem);line-height:1.18;margin:9px 0}.hero p:last-child{margin:0;color:#d5eadf}.bar,.links,.prefs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{margin:12px 0}.bar label{flex:1 1 240px}.bar input{width:100%}input,select,button,.action{font:inherit;min-height:44px;padding:7px 12px;border-radius:9px;border:1px solid #708c7f;background:#fff;color:#16352c}button,.action{cursor:pointer}.action{display:inline-flex;align-items:center;text-decoration:none}.action.primary{background:#18513e;color:white;border-color:#18513e}.action:active,button:active{background:#d2eddc;color:#183e30}.action:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #a64616;outline-offset:2px}.card{border:1px solid #d1ddd6;background:#fff;border-radius:16px;padding:18px;margin:10px 0}.card h2{margin:5px 0;font-size:1.26rem}.card p{margin:0 0 10px}.meta,.small{font-size:.83rem;color:#40594e}.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:#f7ead2;color:#5b370c}.badge.ready{background:#d4efdf;color:#174b32}summary{cursor:pointer;padding:10px 0}.prefs{margin:8px 0}.prefs input{max-width:min(100%,380px)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}footer{margin-top:24px}.state{min-height:28px}
+</style>
+<body>
+<main>
+<header class="hero"><p class="kicker">CODING เฟียสๆ / APP TRACKER</p><h1>ติดตามงานสร้างแอป</h1><p>ดูงานตามวันที่ เปิดเว็บแอปและ Google Sheets จากที่เดียว</p></header>
+<div id="plan" class="links" hidden></div>
+<div class="bar"><label><span class="sr">ค้นหาชื่อหรือรหัสงาน</span><input type="search" id="search" placeholder="ค้นหาชื่อหรือรหัสงาน"></label>
+<label><span class="sr">กรองสถานะ</span><select id="filter"><option value="">ทุกสถานะ</option><option value="ready">พร้อมถ่าย</option><option value="qa">รอตรวจจริง</option><option value="planned">ตามแผน</option></select></label></div>
+<p id="count" class="state small" role="status"></p>
+<section id="rows" aria-label="รายการแอป"></section>
+<footer><details><summary>เปิดข้อมูลส่วนตัวของฉัน</summary><p class="small">นำเข้าไฟล์รายการส่วนตัวบนเครื่องนี้ ข้อมูลไม่ถูกอัปโหลดและไม่เปลี่ยนสิทธิ์ Google Drive</p><div class="prefs"><label>ไฟล์รายการ <input type="file" id="owner" accept=".json,application/json"></label><button id="clear" type="button">ล้างข้อมูลในเครื่อง</button></div><p id="setting" class="state small" role="status"></p></details></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key='coding-fierce-tracker-owner-v1';
+const states={ready:'พร้อมถ่าย',qa:'รอตรวจจริง',planned:'ตามแผน'};
+let publicRows=[], privateData={items:[]}, failed=false, publicDone=false;
+function safe(raw,kind){
+  if(typeof raw!=='string')return null;
+  try{
+    const u=new URL(raw);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+    const ok=kind==='app'?u.hostname==='script.google.com'&&/^\/macros\/s\/[\w-]+\/exec$/.test(u.pathname):u.hostname==='docs.google.com'&&/^\/spreadsheets\/d\/[\w-]+\/(?:edit|copy|view)$/.test(u.pathname);
+    return ok?u.origin+u.pathname:null;
+  }catch{return null;}
+}
+function clean(data,own){
+  const s=v=>typeof v==='string'?v.trim().slice(0,250):'';
+  const source=Array.isArray(data?.items)?data.items:[];
+  const items=[];
+  for(const x of source.slice(0,500)){
+    if(!x||!s(x.id)||!s(x.title)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))continue;
+    items.push({id:s(x.id),title:s(x.title),date:x.date,status:Object.hasOwn(states,x.status)?x.status:'planned',note:s(x.note),
+      app:safe(x.app,'app'),sheet:own?safe(x.sheet,'sheet'):null,showApp:own||x.access==='anyone'||x.access==='anonymous',
+      access:x.access==='anyone'||x.access==='anonymous'?x.access:'private'});
+  }
+  return {plan:own?safe(data?.plan,'sheet'):null,items};
+}
+function el(tag,text,cl){const e=document.createElement(tag);if(text)e.textContent=text;if(cl)e.className=cl;return e;}
+function link(url,label,primary=false){const a=el('a',label,primary?'action primary':'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
+function paint(){
+  const rows=new Map(publicRows.map(r=>[r.id,r]));
+  for(const r of privateData.items){const published=rows.get(r.id);rows.set(r.id,{...r,...(published?.showApp&&published?.app?{app:published.app,access:published.access}:{})});}
+  const term=$('search').value.trim().toLowerCase(),status=$('filter').value;
+  const shown=[...rows.values()].filter(r=>(!status||status===r.status)&&(!term||`${r.title} ${r.id}`.toLowerCase().includes(term))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  $('count').textContent=shown.length?`แสดง ${shown.length} จาก ${rows.size} รายการ`:rows.size?'ไม่พบงานที่ตรงกับตัวกรอง':failed?'โหลดรายการเผยแพร่ไม่ได้ ยังนำเข้าไฟล์ส่วนตัวได้':publicDone?'ยังไม่มีเว็บแอปเผยแพร่ในรายการนี้':'กำลังโหลดรายการ';
+  $('plan').replaceChildren();$('plan').hidden=!privateData.plan;
+  if(privateData.plan)$('plan').append(link(privateData.plan,'เปิด Google Sheets แผนหลัก'));
+  $('rows').replaceChildren(...shown.map(r=>{
+    const card=el('article','','card'), bar=el('div','','links'), m=el('div','','meta'), a=el('div','','links');
+    const d=new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'}).format(new Date(r.date+'T00:00:00Z'));
+    m.textContent=`${d} · ${r.id}`;bar.append(m, el('span',states[r.status],r.status==='ready'?'badge ready':'badge'));
+    card.append(bar,el('h2',r.title));if(r.note)card.append(el('p',r.note));
+    if(r.app&&r.showApp)a.append(link(r.app,r.access==='private'?'เปิดเว็บแอป (เจ้าของ)':'เปิดเว็บแอป',true));
+    if(r.sheet)a.append(link(r.sheet,'เปิด Google Sheets'));
+    if(!r.app||!r.showApp)a.append(el('span','ยังไม่มีลิงก์ Anyone ที่ยืนยันแล้ว','small'));
+    card.append(a);return card;
+  }));
+}
+try{const embedded=document.querySelector('#snapshot');privateData=clean(JSON.parse(localStorage.getItem(key)||embedded?.textContent||'{}'),true);}catch{}
+$('search').addEventListener('input',paint);$('filter').addEventListener('change',paint);
+$('owner').addEventListener('change',async()=>{
+  const f=$('owner').files[0];if(!f)return;
+  try{if(f.size>200000)throw Error();const raw=JSON.parse(await f.text());if(!Array.isArray(raw.items))throw Error();
+    privateData=clean(raw,true);try{localStorage.setItem(key,JSON.stringify(privateData));}catch{}
+    $('setting').textContent=`เปิดข้อมูลส่วนตัว ${privateData.items.length} รายการแล้ว`;paint();
+  }catch{$('setting').textContent='เปิดไฟล์ไม่ได้ กรุณาเลือกไฟล์รายการ JSON ที่ถูกต้อง';}
+  $('owner').value='';
+});
+$('clear').addEventListener('click',()=>{try{localStorage.removeItem(key);}catch{}privateData={items:[]};$('setting').textContent='ล้างข้อมูลส่วนตัวในมุมมองนี้แล้ว';paint();});
+if(location.protocol!=='file:')fetch('./releases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{publicRows=clean(d,false).items;}).catch(()=>{failed=true;}).finally(()=>{publicDone=true;paint();});else publicDone=true;
+paint();
+</script>
+</body>
+</html>
