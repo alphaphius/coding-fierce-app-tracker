@@ -5,14 +5,20 @@
       "title": "คิวร้านตัดผม v2",
       "date": "2026-12-21",
       "status": "qa",
-      "note": "สร้างแล้ว · รอตรวจลิงก์เดโม Anyone"
+      "note": "เดโมใช้ข้อมูลตัวอย่าง · อยู่ระหว่างทดสอบ",
+      "app": "https://script.google.com/macros/s/AKfycbz0mSTiJi2LB2F2Z3OxGoxxShS6ususcO-RP4bKgrb89te45a_zSn0-_E2oDvGmXD3X/exec",
+      "access": "anyone",
+      "sheet": "https://docs.google.com/spreadsheets/d/1YdWVtifGDMKoAPfB1a0TSC6M2Gmu5ONOLaFoh-ZDkOk/edit"
     },
     {
       "id": "CP20261222",
       "title": "ข้าวแกงแยกหม้อ v1",
       "date": "2026-12-22",
       "status": "qa",
-      "note": "สร้างแล้ว · รอตรวจลิงก์เดโม Anyone"
+      "note": "เดโมใช้ข้อมูลตัวอย่าง · อยู่ระหว่างทดสอบ",
+      "app": "https://script.google.com/macros/s/AKfycbxLfpMAWf5lrdM-M2M5euDBovJZISbLoCb5W3piXDCNkN6gW2466rMbFewpdqBmJ7t47Q/exec",
+      "access": "anyone",
+      "sheet": "https://docs.google.com/spreadsheets/d/1G-U0_G1RhQJ1PE9Vf7ke0IdAoeM3wh9DzWnbjLxOQXM/edit"
     }
   ]
 }
