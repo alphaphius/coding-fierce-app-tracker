@@ -16,8 +16,8 @@
 <header class="hero"><p class="kicker">CODING เฟียสๆ / APP TRACKER</p><h1>ติดตามงานสร้างแอป</h1><p>ดูงานตามวันที่ เปิดเว็บแอปและ Google Sheets จากที่เดียว</p></header>
 <div id="plan" class="links" hidden></div>
 <div class="bar"><label><span class="sr">ค้นหาชื่อหรือรหัสงาน</span><input type="search" id="search" placeholder="ค้นหาชื่อหรือรหัสงาน"></label>
-<label><span class="sr">กรองสถานะ</span><select id="filter"><option value="">ทุกสถานะ</option><option value="ready">พร้อมถ่าย</option><option value="qa">รอตรวจจริง</option><option value="planned">ตามแผน</option></select></label></div>
-<p id="count" class="state small" role="status"></p>
+<label><span class="sr">กรองสถานะ</span><select id="filter"><option value="">ทุกสถานะ</option><option value="ready">พร้อมถ่าย</option><option value="qa">รอตรวจจริง</option><option value="planned">ตามแผน</option></select></label><button id="refresh" type="button">รีเฟรชรายการ</button></div>
+<p id="count" class="state small" role="status"></p><p id="freshness" class="small" role="status">กำลังตรวจลิงก์ล่าสุด…</p>
 <section id="rows" aria-label="รายการแอป"></section>
 <footer><details><summary>ตัวเลือกเพิ่มเติมสำหรับเจ้าของ</summary><p class="small">นำเข้าไฟล์รายการส่วนตัวบนเครื่องนี้ ข้อมูลไม่ถูกอัปโหลดและไม่เปลี่ยนสิทธิ์ Google Drive</p><div class="prefs"><label>ไฟล์รายการ <input type="file" id="owner" accept=".json,application/json"></label><button id="clear" type="button">ล้างข้อมูลในเครื่อง</button></div><p id="setting" class="state small" role="status"></p></details></footer>
 </main>
@@ -51,7 +51,7 @@ function el(tag,text,cl){const e=document.createElement(tag);if(text)e.textConte
 function link(url,label,primary=false){const a=el('a',label,primary?'action primary':'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function paint(){
   const rows=new Map(publicRows.map(r=>[r.id,r]));
-  for(const saved of privateData.items){
+  for(const saved of publicDone?privateData.items:[]){ 
     const current=rows.get(saved.id);
     if(!current){rows.set(saved.id,saved);continue;}
     const merged={...current,sheet:current.sheet||saved.sheet};
@@ -70,11 +70,12 @@ function paint(){
     const d=new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'}).format(new Date(r.date+'T00:00:00Z'));
     m.textContent=`${d} · ${r.id}`;bar.append(m, el('span',states[r.status],r.status==='ready'?'badge ready':'badge'));
     card.append(bar,el('h2',r.title));if(r.note)card.append(el('p',r.note));
-    if(r.app&&r.showApp)a.append(link(r.app,r.access==='private'?'เปิดเว็บแอป (เจ้าของ)':'เปิดเว็บแอป /exec',true));
+    if(r.app&&r.showApp)a.append(link(r.app,r.access==='anonymous'?'เปิดเว็บแอป /exec (ไม่ต้องล็อกอิน)':r.access==='private'?'เปิดเว็บแอป (เจ้าของ)':'เปิดเว็บแอป /exec',true));
     if(r.sheet)a.append(link(r.sheet,'เปิด Google Sheets'));
     if(!r.app||!r.showApp)a.append(el('span','กำลังเตรียมลิงก์เดโม','small'));
     card.append(a);
     const hints=[];
+    if(r.app&&r.access==='anonymous')hints.push('เดโม: Anyone anonymous · ไม่ต้องลงชื่อเข้าใช้ Google');
     if(r.app&&r.access==='anyone')hints.push('เดโมต้องลงชื่อเข้าใช้ Google');
     if(r.sheet)hints.push('ชีตเปิดได้เฉพาะบัญชีที่มีสิทธิ์');
     if(hints.length)card.append(el('p',hints.join(' · '),'small'));
@@ -92,7 +93,27 @@ $('owner').addEventListener('change',async()=>{
   $('owner').value='';
 });
 $('clear').addEventListener('click',()=>{try{localStorage.removeItem(key);}catch{}privateData={items:[]};$('setting').textContent='ล้างข้อมูลส่วนตัวในมุมมองนี้แล้ว';paint();});
-if(location.protocol!=='file:')fetch('./releases.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{publicRows=clean(d,false).items;}).catch(()=>{failed=true;}).finally(()=>{publicDone=true;paint();});else publicDone=true;
+async function refreshPublic(){
+  if($('refresh').disabled)return;
+  $('refresh').disabled=true;
+  $('freshness').textContent='กำลังตรวจลิงก์ล่าสุด…';
+  try{
+    const response=await fetch('./releases.json?refresh='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!Array.isArray(data.items))throw Error();
+    publicRows=clean(data,false).items;
+    failed=false;
+    $('freshness').textContent='โหลดรายการล่าสุดเมื่อ '+new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date());
+  }catch{
+    failed=true;
+    $('freshness').textContent='โหลดรายการล่าสุดไม่สำเร็จ ข้อมูลที่แสดงอาจเป็นข้อมูลเดิม';
+  }finally{
+    publicDone=true;$('refresh').disabled=false;paint();
+  }
+}
+$('refresh').addEventListener('click',refreshPublic);
+if(location.protocol!=='file:')refreshPublic();else{publicDone=true;$('refresh').disabled=true;$('freshness').textContent='เปิดแบบออฟไลน์';}
 paint();
 </script>
 </body>
