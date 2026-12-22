@@ -5,7 +5,7 @@
       "title": "คิวร้านตัดผม v2",
       "date": "2026-12-21",
       "status": "qa",
-      "note": "เดโมจำลองในหน้าเว็บ · โหลดใหม่เพื่อเริ่มต้นใหม่ · รอตรวจการเปิดใช้งานจริง · ชีตที่ลิงก์เป็นฐานเดิม ยังไม่ใช่ไฟล์รวมที่ตรวจครบ",
+      "note": "เดโมจำลองในหน้าเว็บ · ยังตรวจการเปิดจริงไม่ผ่าน (มีรายงานข้อผิดพลาดบน Android) · ชีตที่ลิงก์เป็นฐานเดิม ยังไม่ใช่ไฟล์รวมที่ตรวจครบ",
       "app": "https://script.google.com/macros/s/AKfycbwUd3vmM5lWzabA895pxAbc0vp0SY_oolClrnz7wZM0njXBs7O5CZLZAP6KzGLJqyvn/exec",
       "access": "anonymous",
       "sheet": "https://docs.google.com/spreadsheets/d/1YdWVtifGDMKoAPfB1a0TSC6M2Gmu5ONOLaFoh-ZDkOk/edit"
@@ -15,7 +15,7 @@
       "title": "ข้าวแกงแยกหม้อ v1",
       "date": "2026-12-22",
       "status": "qa",
-      "note": "เดโมจำลองในหน้าเว็บ · โหลดใหม่เพื่อเริ่มต้นใหม่ · รอตรวจการเปิดใช้งานจริง · ชีตที่ลิงก์เป็นฐานเดิม ยังไม่ใช่ไฟล์รวมที่ตรวจครบ",
+      "note": "เดโมจำลองในหน้าเว็บ · ยังตรวจการเปิดจริงไม่ผ่าน (มีรายงานข้อผิดพลาดบน Android) · ชีตที่ลิงก์เป็นฐานเดิม ยังไม่ใช่ไฟล์รวมที่ตรวจครบ",
       "app": "https://script.google.com/macros/s/AKfycbyqogwd9WwbXq0o0KnF7Hz6zB_JkzGxpwaH2k-toCE6P3TJAgjcTVLmolwSR-sJ0MKbHw/exec",
       "access": "anonymous",
       "sheet": "https://docs.google.com/spreadsheets/d/1G-U0_G1RhQJ1PE9Vf7ke0IdAoeM3wh9DzWnbjLxOQXM/edit"
