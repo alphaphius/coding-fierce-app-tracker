@@ -19,6 +19,16 @@
       "app": "https://script.google.com/macros/s/AKfycbyqogwd9WwbXq0o0KnF7Hz6zB_JkzGxpwaH2k-toCE6P3TJAgjcTVLmolwSR-sJ0MKbHw/exec",
       "access": "anonymous",
       "sheet": "https://docs.google.com/spreadsheets/d/1G-U0_G1RhQJ1PE9Vf7ke0IdAoeM3wh9DzWnbjLxOQXM/edit"
+    },
+    {
+      "id": "CP20270218",
+      "title": "จัดที่นั่งสอบโรงเรียน",
+      "date": "2026-12-23",
+      "status": "qa",
+      "note": "เดโมจำลองในหน้าเว็บ · รอตรวจเดโมจริง สิทธิ์เจ้าของ การบันทึกและสำเนา · ชีตรวม 4 แท็บ ตรวจ parentId ตรงแล้ว",
+      "app": "https://script.google.com/macros/s/AKfycbxTyraMofz-6C8VUnUnM34LpQprZa-J2J9STJITj4BGNfaznGGEthHOtijrCesjjxeM/exec",
+      "access": "anonymous",
+      "sheet": "https://docs.google.com/spreadsheets/d/1z6lG7TrViMx9r3H0Qfe0aF8dz_StPVrUQ3N3Yhl8_aA/edit"
     }
   ]
 }
