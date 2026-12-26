@@ -13,7 +13,7 @@
 </style>
 <body>
 <main>
-<header class="hero"><p class="kicker">CODING เฟียสๆ / APP LIBRARY</p><h1>แอปสำหรับงานประจำวัน</h1><p>เปิดแอปได้ทันทีโดยไม่ต้องล็อกอิน • Google Sheets สำหรับบัญชีที่มีสิทธิ์</p></header>
+<header class="hero"><p class="kicker">CODING เฟียสๆ / APP LIBRARY</p><h1>แอปสำหรับงานประจำวัน</h1><p>เปิดเว็บแอปได้โดยไม่ต้องล็อกอิน Google • ชีตต้นฉบับเปิดได้เฉพาะผู้มีสิทธิ์</p></header>
 <div id="plan" class="links" hidden></div>
 <div class="bar"><label><span class="sr">ค้นหาชื่อหรือรหัสงาน</span><input type="search" id="search" placeholder="ค้นหาชื่อหรือรหัสงาน"></label>
 <button id="refresh" type="button">รีเฟรชรายการ</button></div>
@@ -73,11 +73,13 @@ function paint(){
     if(r.sheet)a.append(link(r.sheet,'Google Sheets · เจ้าของ'));
 
     card.append(a);
-    const hints=[];
-
-
-    if(r.id==='CP20261221'||r.id==='CP20261222')hints.push('ข้อมูลของเว็บแอปบันทึกแยกในแต่ละเบราว์เซอร์');
-    if(hints.length)card.append(el('p',hints.join(' · '),'small'));
+    const note={
+      CP20270221:'เลือกชุดและวันรับคืน ระบบกันวันซักให้อีก 1 วัน',
+      CP20261221:'ลูกค้ากดรับคิวได้ทันที พนักงานใช้รหัสเพื่อเรียกคิว',
+      CP20261222:'ใช้รหัสพนักงานจากเมนูครัวในชีตเพื่อดูและบันทึกยอด',
+      CP20270218:'ใช้รหัสพนักงานจากเมนูจัดที่นั่งสอบในชีตเพื่อเปิดผัง'
+    };
+    if(Object.hasOwn(note,r.id))card.append(el('p',note[r.id],'small'));
     return card;
   }));
 }
