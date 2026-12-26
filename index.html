@@ -13,10 +13,10 @@
 </style>
 <body>
 <main>
-<header class="hero"><p class="kicker">CODING เฟียสๆ / APP TRACKER</p><h1>ติดตามงานสร้างแอป</h1><p>ดูงานตามวันที่ เปิดเว็บแอปและ Google Sheets จากที่เดียว</p></header>
+<header class="hero"><p class="kicker">CODING เฟียสๆ / APP LIBRARY</p><h1>แอปสำหรับงานประจำวัน</h1><p>เปิดแอปได้ทันทีโดยไม่ต้องล็อกอิน • Google Sheets สำหรับบัญชีที่มีสิทธิ์</p></header>
 <div id="plan" class="links" hidden></div>
 <div class="bar"><label><span class="sr">ค้นหาชื่อหรือรหัสงาน</span><input type="search" id="search" placeholder="ค้นหาชื่อหรือรหัสงาน"></label>
-<label><span class="sr">กรองสถานะ</span><select id="filter"><option value="">ทุกสถานะ</option><option value="ready">พร้อมถ่าย</option><option value="qa">รอตรวจจริง</option><option value="planned">ตามแผน</option></select></label><button id="refresh" type="button">รีเฟรชรายการ</button></div>
+<button id="refresh" type="button">รีเฟรชรายการ</button></div>
 <p id="count" class="state small" role="status"></p><p id="freshness" class="small" role="status">กำลังตรวจลิงก์ล่าสุด…</p>
 <section id="rows" aria-label="รายการแอป"></section>
 <footer><details><summary>ตัวเลือกเพิ่มเติมสำหรับเจ้าของ</summary><p class="small">นำเข้าไฟล์รายการส่วนตัวบนเครื่องนี้ ข้อมูลไม่ถูกอัปโหลดและไม่เปลี่ยนสิทธิ์ Google Drive</p><div class="prefs"><label>ไฟล์รายการ <input type="file" id="owner" accept=".json,application/json"></label><button id="clear" type="button">ล้างข้อมูลในเครื่อง</button></div><p id="setting" class="state small" role="status"></p></details></footer>
@@ -24,7 +24,6 @@
 <script>
 const $=id=>document.getElementById(id);
 const key='coding-fierce-tracker-owner-v1';
-const states={ready:'พร้อมถ่าย',qa:'รอตรวจจริง',planned:'ตามแผน'};
 let publicRows=[], privateData={items:[]}, failed=false, publicDone=false;
 function safe(raw,kind){
   if(typeof raw!=='string')return null;
@@ -41,7 +40,7 @@ function clean(data,own){
   const items=[];
   for(const x of source.slice(0,500)){
     if(!x||!s(x.id)||!s(x.title)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date))continue;
-    items.push({id:s(x.id),title:s(x.title),date:x.date,status:Object.hasOwn(states,x.status)?x.status:'planned',note:s(x.note),
+    items.push({id:s(x.id),title:s(x.title),date:x.date,
       app:safe(x.app,'app'),sheet:safe(x.sheet,'sheet'),showApp:own||x.access==='anyone'||x.access==='anonymous',
       access:x.access==='anyone'||x.access==='anonymous'?x.access:'private'});
   }
@@ -51,7 +50,7 @@ function el(tag,text,cl){const e=document.createElement(tag);if(text)e.textConte
 function link(url,label,primary=false){const a=el('a',label,primary?'action primary':'action');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function paint(){
   const rows=new Map(publicRows.map(r=>[r.id,r]));
-  for(const saved of publicDone?privateData.items:[]){ 
+  for(const saved of publicDone?privateData.items:[]){
     const current=rows.get(saved.id);
     if(!current){rows.set(saved.id,saved);continue;}
     const merged={...current,sheet:current.sheet||saved.sheet};
@@ -60,30 +59,30 @@ function paint(){
     }
     rows.set(saved.id,merged);
   }
-  const term=$('search').value.trim().toLowerCase(),status=$('filter').value;
-  const shown=[...rows.values()].filter(r=>(!status||status===r.status)&&(!term||`${r.title} ${r.id}`.toLowerCase().includes(term))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const term=$('search').value.trim().toLowerCase();
+  const shown=[...rows.values()].filter(r=>(!term||`${r.title} ${r.id}`.toLowerCase().includes(term))).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   $('count').textContent=shown.length?`แสดง ${shown.length} จาก ${rows.size} รายการ`:rows.size?'ไม่พบงานที่ตรงกับตัวกรอง':failed?'โหลดรายการเผยแพร่ไม่ได้ ยังนำเข้าไฟล์ส่วนตัวได้':publicDone?'ยังไม่มีเว็บแอปเผยแพร่ในรายการนี้':'กำลังโหลดรายการ';
   $('plan').replaceChildren();$('plan').hidden=!privateData.plan;
   if(privateData.plan)$('plan').append(link(privateData.plan,'เปิด Google Sheets แผนหลัก'));
   $('rows').replaceChildren(...shown.map(r=>{
     const card=el('article','','card'), bar=el('div','','links'), m=el('div','','meta'), a=el('div','','links');
     const d=new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'}).format(new Date(r.date+'T00:00:00Z'));
-    m.textContent=`${d} · ${r.id}`;bar.append(m, el('span',states[r.status],r.status==='ready'?'badge ready':'badge'));
-    card.append(bar,el('h2',r.title));if(r.note)card.append(el('p',r.note));
-    if(r.app&&r.showApp)a.append(link(r.app,r.access==='anonymous'?'เปิดเว็บแอป /exec (ไม่ต้องล็อกอิน)':r.access==='private'?'เปิดเว็บแอป (เจ้าของ)':'เปิดเว็บแอป /exec',true));
-    if(r.sheet)a.append(link(r.sheet,'เปิด Google Sheets'));
-    if(!r.app||!r.showApp)a.append(el('span','กำลังเตรียมลิงก์เดโม','small'));
+    m.textContent=`${d} · ${r.id}`;bar.append(m);
+    card.append(bar,el('h2',r.title));
+    if(r.app&&r.showApp)a.append(link(r.app,r.access==='anonymous'?'เปิดเว็บแอป /exec':r.access==='private'?'เปิดเว็บแอป (เจ้าของ)':'เปิดเว็บแอป /exec',true));
+    if(r.sheet)a.append(link(r.sheet,'Google Sheets · เจ้าของ'));
+
     card.append(a);
     const hints=[];
-    if(r.app&&r.access==='anonymous')hints.push('เดโม: Anyone anonymous · ไม่ต้องลงชื่อเข้าใช้ Google');
-    if(r.app&&r.access==='anyone')hints.push('เดโมต้องลงชื่อเข้าใช้ Google');
-    if(r.sheet)hints.push('ชีตเปิดได้เฉพาะบัญชีที่มีสิทธิ์');
+
+
+    if(r.id==='CP20261221'||r.id==='CP20261222')hints.push('ข้อมูลของเว็บแอปบันทึกแยกในแต่ละเบราว์เซอร์');
     if(hints.length)card.append(el('p',hints.join(' · '),'small'));
     return card;
   }));
 }
 try{const embedded=document.querySelector('#snapshot');privateData=clean(JSON.parse(localStorage.getItem(key)||embedded?.textContent||'{}'),true);}catch{}
-$('search').addEventListener('input',paint);$('filter').addEventListener('change',paint);
+$('search').addEventListener('input',paint);
 $('owner').addEventListener('change',async()=>{
   const f=$('owner').files[0];if(!f)return;
   try{if(f.size>200000)throw Error();const raw=JSON.parse(await f.text());if(!Array.isArray(raw.items))throw Error();
@@ -102,7 +101,7 @@ async function refreshPublic(){
     if(!response.ok)throw Error();
     const data=await response.json();
     if(!Array.isArray(data.items))throw Error();
-    publicRows=clean(data,false).items;
+    publicRows=clean(data,false).items.filter(r=>r.app&&r.access==='anonymous'&&r.sheet);
     failed=false;
     $('freshness').textContent='โหลดรายการล่าสุดเมื่อ '+new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date());
   }catch{
